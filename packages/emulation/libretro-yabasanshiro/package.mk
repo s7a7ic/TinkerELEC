@@ -2,8 +2,8 @@
 # Copyright (C) 2026-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libretro-yabasanshiro"
-PKG_VERSION="09ed8e5b2e97e7a848ea2514545c34c7b809e399"
-PKG_SHA256="4ba9d98c136c34e6fc6fdf2b703103fe9cdf80c38eb2c617533b4da0b5f2f91f"
+PKG_VERSION="10f50efbbfed745757ce20d34ced7c80f06c68dd"
+PKG_SHA256="5097d93ee1bd6236c927fa2c51aeab6a829d694e29180cc2c07df0b452b2e67c"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/libretro/yabause"
 PKG_URL="https://github.com/libretro/yabause/archive/${PKG_VERSION}.tar.gz"
@@ -15,7 +15,19 @@ PKG_LIBNAME="yabasanshiro_libretro.so"
 PKG_LIBPATH="yabause/src/libretro/${PKG_LIBNAME}"
 PKG_LIBVAR="YABASANSHIRO_LIB"
 
-PKG_MAKE_OPTS_TARGET="-C yabause/src/libretro platform=unix GIT_VERSION="
+PKG_MAKE_OPTS_TARGET="-C yabause/src/libretro GIT_VERSION="
+
+case "${TARGET_ARCH}" in
+  aarch64)
+    PKG_MAKE_OPTS_TARGET+=" platform=arm64"
+    ;;
+  arm)
+    PKG_MAKE_OPTS_TARGET+=" platform=armv"
+    ;;
+  *)
+    PKG_MAKE_OPTS_TARGET+=" platform=unix"
+    ;;
+esac
 
 if build_with_debug; then
   PKG_MAKE_OPTS_TARGET+=" DEBUG=1"
