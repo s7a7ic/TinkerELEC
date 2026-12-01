@@ -3,8 +3,8 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mesa"
-PKG_VERSION="26.2.5"
-PKG_SHA256="794b3d1729075dae7ebd47c7283b7ca0cdb5dec668f7f11cc0a5d82f6138a0a5"
+PKG_VERSION="26.3.1"
+PKG_SHA256="4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961"
 PKG_LICENSE="MIT"
 PKG_SITE="http://www.mesa3d.org/"
 PKG_URL="https://mesa.freedesktop.org/archive/mesa-${PKG_VERSION}.tar.xz"
@@ -52,7 +52,6 @@ PKG_MESON_OPTS_TARGET="-Dgallium-drivers=${GALLIUM_DRIVERS// /,} \
                        -Dgallium-extra-hud=false \
                        -Dgallium-rusticl=false \
                        -Dshader-cache=enabled \
-                       -Dopengl=true \
                        -Dgbm=enabled \
                        -Degl=enabled \
                        -Dvalgrind=disabled \
@@ -129,6 +128,12 @@ if [ "${OPENGLES_SUPPORT}" = "yes" ]; then
   PKG_MESON_OPTS_TARGET+=" -Dgles1=disabled -Dgles2=enabled"
 else
   PKG_MESON_OPTS_TARGET+=" -Dgles1=disabled -Dgles2=disabled"
+fi
+
+if [ "${OPENGL_SUPPORT}" = "yes" ]; then
+  PKG_MESON_OPTS_TARGET+=" -Dopengl=true"
+else
+  PKG_MESON_OPTS_TARGET+=" -Dopengl=false"
 fi
 
 if [ "${VULKAN_SUPPORT}" = "yes" ]; then

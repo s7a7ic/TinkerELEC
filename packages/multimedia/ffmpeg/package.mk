@@ -3,8 +3,8 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="ffmpeg"
-PKG_VERSION="9.0.2"
-PKG_SHA256="8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"
+PKG_VERSION="9.0.3"
+PKG_SHA256="ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://ffmpeg.org"
 PKG_URL="http://ffmpeg.org/releases/ffmpeg-${PKG_VERSION}.tar.xz"
@@ -18,8 +18,8 @@ PKG_FFMPEG_REQUEST_ENABLE="--enable-libudev --enable-v4l2-request"
 
 case "${PROJECT}" in
   Amlogic|Rockchip)
-    PKG_VERSION="afcf39410b1c21b636fb51181a14f6d5dc7b02c4"
-    PKG_SHA256="1cd7f22cb53c0ee032033107ac9f875dcc1a2bc4ccaa7abcbf5fbddee8e114f1"
+    PKG_VERSION="ad8c2e36ee2d5a30442f6e4ca0e82df2622f8958"
+    PKG_SHA256="eed6678e9a1877a5bd36b7ea85c510a41f17c172f045153ec8f177bf477f4fc1"
     PKG_URL="https://github.com/chewitt/ffmpeg/archive/${PKG_VERSION}.tar.gz"
     PKG_FFMPEG_BRANCH="${PROJECT,,}-9.0.2"
     PKG_SOURCE_NAME="ffmpeg-${PKG_VERSION}.tar.gz"
@@ -225,6 +225,7 @@ configure_target() {
               --disable-altivec \
               ${PKG_FFMPEG_FPU} \
               --disable-symver \
+              --disable-vulkan \
               ${PKG_FFMPEG_TESTING}
 }
 

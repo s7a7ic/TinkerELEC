@@ -3,8 +3,8 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kmod"
-PKG_VERSION="34.2"
-PKG_SHA256="5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54"
+PKG_VERSION="34.4"
+PKG_SHA256="4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967"
 PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git"
 PKG_URL="https://www.kernel.org/pub/linux/utils/kernel/kmod/${PKG_NAME}-${PKG_VERSION}.tar.xz"

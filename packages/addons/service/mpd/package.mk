@@ -3,9 +3,9 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mpd"
-PKG_VERSION="0.24.17"
-PKG_SHA256="06d606da69112cbc999f23c72e8eadcb6bac0107abea6e658e3d01f66ad8a086"
-PKG_REV="17"
+PKG_VERSION="0.25"
+PKG_SHA256="5ca7802b82589afdc4e7bd313070a367510128ed4b1576c17bd7e8d3053f08eb"
+PKG_REV="2"
 PKG_ARCH="any"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://www.musicpd.org"
@@ -59,7 +59,6 @@ PKG_MESON_OPTS_TARGET="-Dadplug=disabled \
                        -Dmad=enabled \
                        -Dmanpages=false \
                        -Dmikmod=disabled \
-                       -Dmms=disabled \
                        -Dmodplug=disabled \
                        -Dmpcdec=disabled \
                        -Dmpg123=disabled \

@@ -3,7 +3,7 @@
 
 PKG_NAME="cli"
 PKG_VERSION="$(get_pkg_version moby)"
-PKG_SHA256="e3b1fab5e2ee2d6b63b8ce0e8bbd08d6f54c0537c470332f2c345ab997233409"
+PKG_SHA256="64701a1a4a2d3906f43809cd7b8636246e73432715d1fb279c35b18bca0e4b76"
 PKG_LICENSE="Apache-2.0"
 PKG_SITE="https://github.com/docker/cli"
 PKG_URL="https://github.com/docker/cli/archive/v${PKG_VERSION}.tar.gz"
@@ -12,7 +12,7 @@ PKG_LONGDESC="The Docker CLI"
 PKG_TOOLCHAIN="manual"
 
 # Git commit of the matching tag https://github.com/docker/cli/tags
-export PKG_GIT_COMMIT="a82e528901260c8df6073311379eac65f92db204"
+export PKG_GIT_COMMIT="c48360f51c53d2029ab6721ad4d012f9e14df846"
 
 configure_target() {
   go_configure
