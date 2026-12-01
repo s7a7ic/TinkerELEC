@@ -24,15 +24,20 @@ PROJECT_DIR="${ROOT}/projects"
 DISTRO="${DISTRO:-LibreELEC}"
 
 # determines PROJECT, if not forced by user
-export PROJECT="${PROJECT:-Generic}"
+export PROJECT="${PROJECT:-Rockchip}"
 
 # default to Generic device if building Generic project without device set
 if [ "${PROJECT}" = "Generic" -a -z "${DEVICE}" ]; then
   export DEVICE="Generic"
 fi
 
+# default to TinkerBoard device if building Rockchip project without device set
+if [ "${PROJECT}" = "Rockchip" -a -z "${DEVICE}" ]; then
+  export DEVICE="TinkerBoard"
+fi
+
 # determines TARGET_ARCH, if not forced by user
-export ARCH="${ARCH:-x86_64}"
+export ARCH="${ARCH:-arm}"
 TARGET_ARCH="${ARCH}"
 
 # include helper functions

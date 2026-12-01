@@ -424,6 +424,12 @@ devices = \
         'rockchip_legacy_boot': '1'
       },
     },
+    'TinkerBoard': {
+      'rk3288': {
+        'dtb': 'rk3288-tinker-s.dtb',
+        'config': 'tinker-s-rk3288_defconfig',
+      },
+    },
     'RK356X': {
       'nanopi-r5c': {
         'config': 'nanopi-r5c-rk3568_defconfig',

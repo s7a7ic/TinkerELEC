@@ -1,25 +1,100 @@
-# LibreELEC
+# TinkerELEC
 
-LibreELEC is a 'Just enough OS' Linux distribution for the award-winning [Kodi](https://kodi.tv) software on popular mediacentre hardware. Further information on the project can be found on the [LibreELEC website](https://libreelec.tv).
+This is a fork[^fork] of the popular [LibreELEC.tv](https://github.com/LibreELEC/LibreELEC.tv) distribution, optimized for the **ASUS Tinker Board S** (Rockchip RK3288).
 
-**Documentation**
+> [!CAUTION]
+> Not tested on any other device than the **Tinker Board S**!
+> Debian 12 (Bookworm) is used currently to build images from this source code.
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — how to report issues and submit pull requests
-- [STANDARDS.md](STANDARDS.md) — coding standards for build scripts and package files
-- [packages/README.md](packages/README.md) — detailed guide to `package.mk` structure and variables
+## Reason
 
-**Issues & Support**
+I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Bluetooth chip (RTL8723BS), but the driver support isn't as good as expected. The Rockchip RK3288 SoC has some regressions with current Linux kernels. The goal is to get a better working device with some minor changes.
 
-Please ask questions in the [LibreELEC forum: Help & Support](https://forum.libreelec.tv/forum-3.html) or ask a member of project staff in the #libreelec IRC channel on Libera.Chat. Please report bugs via [GitHub Issues](https://github.com/LibreELEC/LibreELEC.tv/issues).
+> [!NOTE]
+> More information about my use-case, some useful scripts and configurations to use after the installation can be found in the [Project Repository](https://github.com/s7a7ic/TinkerELEC-Project).
 
-**Donations**
+## Features and Changes
 
-Contributions towards current project funding goals can be made via [OpenCollective](https://opencollective.com/libreelec/donate).
+**Kodi 22 (Piers)**
+* Patches for Kodi
+  * [sleep timer (shutdown/suspend)](packages/mediacenter/kodi/patches/2002-default-shutdown-timer.patch) defaults to 30 minutes; prevents instant sleep action, when accidentialy pressing OK twice
+  * [reduced cpu load on idle](packages/mediacenter/kodi/patches/2004-gbm-reduce-cpu-idle-load.patch)
+  * don't restart [playback after resume from suspend](packages/mediacenter/kodi/patches/2001-disable-resume-playerstate-after-suspend.patch)
 
-**License**
+**Kernel 7.3.4**
+* Enabled BFQ I/O scheduler for testing (not set as default scheduler)
+* CONFIG_HZ set to 100 instead of 300 (smoother UI response, probably less cpu interrupt overhead)
+* Disabled XFS / BTRFS support
 
-LibreELEC original code is released under [GPLv2](https://www.gnu.org/licenses/gpl-2.0.html).
+**System / Image changes**
+* [Addon](packages/tinkerelec/addons/rtl8723bs-driver) for the selection of the prefered RTL8723BS WiFi driver
+  * Alternative wireless vendor driver: [RTL8723BS](packages/linux-drivers/RTL8723BS)
+  * Alternative rtw88 wireless driver [rtw88-rtl8723bs](packages/linux-drivers/rtw88-rtl8723bs) - credits to [MocLG](https://github.com/MocLG/rtw88-rtl8723bs)
+* Additional packages included in image: btop, emmctool, evtest, rsync
+* Some minor package cleanups
 
-**Copyright**
+**Tinker Board S specific**
+* Added alsa [config file](projects/Rockchip/devices/TinkerBoard/filesystem/usr/share/alsa/cards/USB-Audio.conf) for working audio over the 3.5mm audio jack
+* Enabled Bluetooth: [dts-rk3288-tinker-bt-rtl8723bs](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-tinker-bt-rtl8723bs.patch)
+* Enabled 500 Mhz GPU frequency: [dts-rk3288-gpu-500mhz-opp](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-gpu-500mhz-opp.patch)
+* Enable HVEC and RGA node: [dts-rk3288-tinker-hevc-rga](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-tinker-hevc-rga.patch)
+* Full shutdown patch: [mfd-rk8xx-fix-shutdown-handler](projects/Rockchip/devices/TinkerBoard/patches/linux/default/rockchip-0060-mfd-rk8xx-fix-shutdown-handler.patch)
+* USB device detection on running system: [disable autosuspend udev rule](projects/Rockchip/devices/TinkerBoard/filesystem/usr/lib/udev/rules.d/99-disable-usb-autosuspend.rules)
 
-As LibreELEC includes code from many upstream projects it has many copyright owners; notably [OpenELEC](https://openelec.tv) which we forked from after disagreeing with project direction and management, and [OpenBricks/GeeXboX](https://github.com/OpenBricks/openbricks/blob/master/AUTHORS) the uncredited source of the original 2009 build system. LibreELEC makes no claim of copyright on any upstream code. However all original LibreELEC authored code is copyright LibreELEC.tv. Patches to upstream code have the same license as the upstream project unless specified otherwise. For a complete copyright list please checkout the source code to examine license headers. Unless expressly stated otherwise all code submitted to the LibreELEC project (in any form) is licensed under [GPLv2](https://www.gnu.org/licenses/gpl-2.0.html) and copyright is donated to the project. This approach gives the project freedom to maintain the code without the overhead of preserving contact with every submitter, e.g. GPLv3. You are free to retain copyright by adding your copyright header to each submitted code page. If you submit code that is not your own work it is your responsibility to place a header stating the copyright.
+## Known Problems
+
+**Wireless LAN**
+* WPA3 isn't supported by the rtl8723bs driver (yet?)
+* Staging driver won't show all SSIDs, has random disconnects and can't reliably reconnect
+
+**Kodi**
+* Playback after suspend won't always continue, depending on the add-on or media last played
+  * So it's disabled with this [patch](packages/mediacenter/kodi/patches/2001-disable-resume-playerstate-after-suspend.patch)
+* Shadertoy visualization for music playback causes graphical glitches on menu icons and text
+* Libretro: Setting the "stretch" mode to "original" for games causes an extremly zoomed in Kodi UI and a restart is required (has to be changed back blindly)
+
+**System**
+* Splash screen won't show (on shutdown or reboot) after the system was resumed from suspend
+
+## Resolved Problems
+
+**Full Shutdown (kernel)**
+* System didn't fully shutdown since Kernel 6.5 (power led stays on, device gets warm and draws power)
+* System automatically booted on Kernel 6.16+ after some time (about 30 seconds)
+* Fixed by [mfd-rk8xx-fix-shutdown-handler](projects/Rockchip/devices/TinkerBoard/patches/linux/default/rockchip-0060-mfd-rk8xx-fix-shutdown-handler.patch)
+
+**Wireless LAN (internal)**
+* Stable WIFI connection with the [alternative driver](packages/linux-drivers/RTL8723BS) on newer kernels (6.12 - 7.3)
+* The [rtl8723bs-driver addon](packages/tinkerelec/addons/rtl8723bs-driver) is included for the selection of the prefered RTL8723BS WiFi driver.
+
+**Bluetooth (internal)**
+* On mainline kernel version below 6.16 it connects only to one device; every secondary device gets a timeout on connect
+* Large error message in kodi.log after resume from suspend (bluetooth still works)
+  * SETTINGS: bluetooth.init_adapter # DBusError('org.bluez.Error.Busy -- ')
+  * Fixed with [patch for LibreELEC-settings](packages/mediacenter/LibreELEC-settings/patches/libreelec-settings-handle-bt-adapter-busy.patch)
+
+**USB Device detection when system is running**
+* System didn't detect USB devices plugged in when fully booted and running
+* Fixed with the [udev rule](projects/Rockchip/devices/TinkerBoard/filesystem/usr/lib/udev/rules.d/99-disable-usb-autosuspend.rules), which disables USB autosuspend
+* (on kernel 6.12.23) fixed by [general-dwc2-fix-rk3288-reset-on-wake-quirk.patch](https://github.com/s7a7ic/TinkerELEC-Project/blob/main/patches/linux-6.12/general-dwc2-fix-rk3288-reset-on-wake-quirk.patch)
+
+**Audio over 3.5mm Jack**
+* Added required [config file](projects/Rockchip/devices/TinkerBoard/filesystem/usr/share/alsa/cards/USB-Audio.conf)
+* The output source in Kodi and pipewire is called "USB Audio ..."
+
+## Install to eMMC
+
+To install the image from SDCARD onto the internal eMMC storage, you can use the [`emmctool` script](packages/tools/emmctool/scripts/emmctool).
+
+> [!CAUTION]
+> Use `emmctool` with care. Do a backup first to prevent losing data.
+
+## Credits
+
+Like any Linux distribution, this project is not the work of one person. It is the work of many persons all over the world who have developed the open source bits without which this project could not exist. Special thanks to [Armbian](https://github.com/armbian/build), [CoreELEC](https://github.com/CoreELEC/CoreELEC), [Lakka](https://github.com/libretro/Lakka-LibreELEC), [LibreELEC](https://github.com/LibreELEC/LibreELEC.tv), [ROCKNIX](https://github.com/ROCKNIX/distribution), [SupervisedThinking](https://github.com/SupervisedThinking/LibreELEC-RR) and to developers and contributors across the open source community.
+
+## License
+
+TinkerELEC original code is released under [GPLv2](https://www.gnu.org/licenses/gpl-2.0.html).
+
+[^fork]: this branch is based on the libreelec-12.2 branch commit 71b3d24c2177c0c6833734e021e4b98ac581f6fc from Feb 27, 2026.
