@@ -1,11 +1,54 @@
+# patch from https://github.com/xbmc/xbmc/pull/27800/changes/1b7336a491e307ed2ab03364f4255411d07c0d02
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -4847,7 +4847,12 @@
+ msgid "Put display to sleep when idle"
+ msgstr ""
+ 
+-#empty strings from id 1451 to 2049
++#: system/settings/settings.xml
++msgctxt "#1451"
++msgid "Restart playback after waking up"
++msgstr ""
++
++#empty strings from id 1452 to 2049
+ #strings through to 1470 reserved for power-saving
+ 
+ msgctxt "#2050"
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -3552,6 +3552,11 @@
+             <formatlabel>14044</formatlabel>
+           </control>
+         </setting>
++        <setting id="powermanagement.restartplayer" type="boolean" label="1451" help="36416">
++          <level>1</level>
++          <default>true</default>
++          <control type="toggle" />
++        </setting>
+         <setting id="powermanagement.shutdowntime" type="integer" label="357" help="36389">
+           <level>2</level>
+           <default>0</default>
 --- a/xbmc/powermanagement/PowerManager.cpp
 +++ b/xbmc/powermanagement/PowerManager.cpp
-@@ -238,7 +238,7 @@
-   g_application.UpdateLibraries();
-   CServiceBroker::GetWeatherManager().Refresh();
-   CServiceBroker::GetPVRManager().OnWake();
--  RestorePlayerState();
-+  //RestorePlayerState();
- 
-   CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::System, "OnWake");
+@@ -291,7 +291,9 @@
+   CLog::Log(LOGDEBUG,
+             "CPowerManager::RestorePlayerState - resume last played item (startOffset: {} ms)",
+             m_lastPlayedFileItem->GetStartOffset());
+-  g_application.PlayFile(*m_lastPlayedFileItem, m_lastUsedPlayer);
++  bool restartPlayer = m_settings->GetBool(CSettings::SETTING_POWERMANAGEMENT_RESTARTPLAYER);
++  if (restartPlayer)
++    g_application.PlayFile(*m_lastPlayedFileItem, m_lastUsedPlayer);
  }
+ 
+ void CPowerManager::SettingOptionsShutdownStatesFiller(const SettingConstPtr& setting,
+--- a/xbmc/settings/Settings.h
++++ b/xbmc/settings/Settings.h
+@@ -436,6 +436,7 @@
+   static constexpr auto SETTING_POWERMANAGEMENT_SHUTDOWNSTATE = "powermanagement.shutdownstate";
+   static constexpr auto SETTING_POWERMANAGEMENT_WAKEONACCESS = "powermanagement.wakeonaccess";
+   static constexpr auto SETTING_POWERMANAGEMENT_WAITFORNETWORK = "powermanagement.waitfornetwork";
++  static constexpr auto SETTING_POWERMANAGEMENT_RESTARTPLAYER = "powermanagement.restartplayer";
+   static constexpr auto SETTING_DEBUG_SHOWLOGINFO = "debug.showloginfo";
+   static constexpr auto SETTING_DEBUG_EXTRALOGGING = "debug.extralogging";
+   static constexpr auto SETTING_DEBUG_SETEXTRALOGLEVEL = "debug.setextraloglevel";

@@ -22,8 +22,9 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
   * fix bluetooth sound lag with pipewire [(patch from xbmc master branch)](packages/mediacenter/kodi/patches/kodi-200.05-pipewire-fix-bt-lag.patch)
   * [removed pcre dependency](packages/mediacenter/kodi/patches/kodi-200.06-remove-use-of-prcecpp.patch) in favor of pcre2
   * [crash fix](packages/mediacenter/kodi/patches/kodi-200.03-crashfix-on-skin-or-lang-reload.patch) when changing skins or language [(xbmc issue)](https://github.com/xbmc/xbmc/issues/27552)
-    * updated with [merged commit to Kodi 22](https://github.com/xbmc/xbmc/pull/28928)
-  * don't restart [playback after resume from suspend](packages/mediacenter/kodi/patches/kodi-200.01-disable-resume-playerstate-after-suspend.patch)
+    * updated with [merged pull request to Kodi 22](https://github.com/xbmc/xbmc/pull/28928)
+  * setting to disable [playback after resume](packages/mediacenter/kodi/patches/kodi-200.01-disable-resume-playerstate-after-suspend.patch)
+    * updated with [merged pull request from Kodi 22](https://github.com/xbmc/xbmc/pull/27800)
   * [removed timezone setting](packages/mediacenter/kodi/patches/kodi-200.10-remove-timezone-setting.patch)
 * Updated LibreELEC-settings from LibreELEC/master
   * Various fixes and configuration of timezone
