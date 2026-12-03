@@ -19,9 +19,8 @@ LABELS  = [
     "r8723bs (kernel staging)",
 ]
 DEFAULT_MODULE = "8723bs"
-
-REQUIRED_KERNEL = "6.16.12"
 REQUIRED_ARCH = "armv7l"
+kernel_version = platform.release().split("-")[0]
 
 def check_platform():
     errors = []
@@ -29,9 +28,9 @@ def check_platform():
     if not os.path.isdir("/storage/.kodi"):
         errors.append("missing /storage/.kodi")
 
-    kernel = platform.release().split("-")[0]
-    if kernel != REQUIRED_KERNEL:
-        errors.append(f"kernel {kernel} (need {REQUIRED_KERNEL})")
+    expected = os.path.join(ADDON_PATH, f"kernel-overlay/{kernel_version}")
+    if not os.path.exists(expected):
+        errors.append(f"missing modules for kernel {kernel_version}")
 
     arch = platform.machine()
     if arch != REQUIRED_ARCH:
@@ -60,7 +59,7 @@ def write_blacklist(selected):
         f.write("\n".join(lines) + "\n")
 
 def setup():
-    expected = os.path.join(ADDON_PATH, "kernel-overlay") + "\n"
+    expected = os.path.join(ADDON_PATH, f"kernel-overlay/{kernel_version}") + "\n"
     if not os.path.isfile(CONF_OVERLAY) or open(CONF_OVERLAY).read() != expected:
         os.makedirs(os.path.dirname(CONF_OVERLAY), exist_ok=True)
         with open(CONF_OVERLAY, "w") as f:
