@@ -32,7 +32,6 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
 
 **Kernel 6.16.12**
 * Enabled BFQ I/O scheduler for testing (not set as default scheduler)
-* CONFIG_HZ set to 100 instead of 300 (smoother UI response, probably less cpu interrupt overhead)
 * Disabled XFS / BTRFS support
 
 **System / Image changes**
@@ -47,7 +46,7 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
   * Fixed u-boot version output
 * Updated iwd to version 3.12
 * Added connman patches from LibreELEC/master
-* Updated bluez to version 5.87
+* Updated bluez to version 5.88
 * Updated wireguard-tools to 1.0.20260223
 * Some minor package cleanups
   * Removed `SuspendMode=false` from systemd sleep.conf as it's deprecated
