@@ -87,7 +87,8 @@ def choose_module():
 
 def module_reload(selected):
     current = get_loaded_module()
-    subprocess.call(["rmmod", current])
+    if current != "none":
+        subprocess.call(["rmmod", current])
     subprocess.call(["modprobe", selected])
 
 def main():
