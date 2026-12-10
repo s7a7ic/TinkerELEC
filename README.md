@@ -96,7 +96,8 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
 **USB Device detection when system is running**
 * System didn't detect USB devices plugged in when fully booted and running
 * Fixed with the [udev rule](projects/Rockchip/devices/TinkerBoard/filesystem/usr/lib/udev/rules.d/99-disable-usb-autosuspend.rules), which disables USB autosuspend
-* (on kernel 6.12.23) fixed by [general-dwc2-fix-rk3288-reset-on-wake-quirk.patch](https://github.com/s7a7ic/TinkerELEC-Project/blob/main/patches/linux-6.12/general-dwc2-fix-rk3288-reset-on-wake-quirk.patch)
+* Previously fixed (on kernel 6.12) by [general-dwc2-fix-rk3288-reset-on-wake-quirk.patch](https://github.com/s7a7ic/TinkerELEC-Project/blob/main/patches/linux-6.12/general-dwc2-fix-rk3288-reset-on-wake-quirk.patch)
+  * but this patch is causing the system to automatically wake up from suspend on newer kernels
 
 **Audio over 3.5mm Jack**
 * Added required [config file](projects/Rockchip/devices/TinkerBoard/filesystem/usr/share/alsa/cards/USB-Audio.conf)
