@@ -19,9 +19,8 @@ LABELS  = [
     "r8723bs (kernel staging)",
 ]
 DEFAULT_MODULE = "8723bs"
-
-REQUIRED_KERNEL = "7.3.4"
 REQUIRED_ARCH = "armv7l"
+kernel_version = platform.release().split("-")[0]
 
 def check_platform():
     errors = []
@@ -29,9 +28,9 @@ def check_platform():
     if not os.path.isdir("/storage/.kodi"):
         errors.append("missing /storage/.kodi")
 
-    kernel = platform.release().split("-")[0]
-    if kernel != REQUIRED_KERNEL:
-        errors.append(f"kernel {kernel} (need {REQUIRED_KERNEL})")
+    expected = os.path.join(ADDON_PATH, f"kernel-overlay/{kernel_version}")
+    if not os.path.exists(expected):
+        errors.append(f"missing modules for kernel {kernel_version}")
 
     arch = platform.machine()
     if arch != REQUIRED_ARCH:
@@ -60,11 +59,13 @@ def write_blacklist(selected):
         f.write("\n".join(lines) + "\n")
 
 def setup():
-    expected = os.path.join(ADDON_PATH, "kernel-overlay") + "\n"
+    expected = os.path.join(ADDON_PATH, f"kernel-overlay/{kernel_version}") + "\n"
     if not os.path.isfile(CONF_OVERLAY) or open(CONF_OVERLAY).read() != expected:
         os.makedirs(os.path.dirname(CONF_OVERLAY), exist_ok=True)
         with open(CONF_OVERLAY, "w") as f:
             f.write(expected)
+
+    subprocess.call(["kernel-overlays-setup"])
 
     if not os.path.isfile(CONF):
         current = get_loaded_module()
@@ -84,6 +85,12 @@ def choose_module():
         return None
     return MODULES[idx]
 
+def module_reload(selected):
+    current = get_loaded_module()
+    if current != "none":
+        subprocess.call(["rmmod", current])
+    subprocess.call(["modprobe", selected])
+
 def main():
     if not check_platform():
         return
@@ -91,11 +98,16 @@ def main():
     selected = choose_module()
     if selected is None:
         return
-    if xbmcgui.Dialog().yesno(ADDON_NAME,
-        f"Selected: [COLOR yellow]{selected}[/COLOR]\nA reboot is required for the change to take effect.\nReboot now?"
-    ):
+    ret = xbmcgui.Dialog().yesnocustom(ADDON_NAME,
+        f"Selected: [COLOR yellow]{selected}[/COLOR]\nLoad selected module or reboot now?",
+        'Cancel', 'Reload', 'Reboot')
+    if ret == 0 or ret == 1:
         write_blacklist(selected)
-        subprocess.call(["reboot"])
+        if ret == 0:
+            module_reload(selected)
+        elif ret == 1:
+            write_blacklist(selected)
+            subprocess.call(["reboot"])
 
 if __name__ == "__main__":
     main()
