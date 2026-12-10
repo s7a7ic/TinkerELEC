@@ -65,6 +65,8 @@ def setup():
         with open(CONF_OVERLAY, "w") as f:
             f.write(expected)
 
+    subprocess.call(["kernel-overlays-setup"])
+
     if not os.path.isfile(CONF):
         current = get_loaded_module()
         selected = current if current in MODULES else DEFAULT_MODULE
@@ -83,6 +85,11 @@ def choose_module():
         return None
     return MODULES[idx]
 
+def module_reload(selected):
+    current = get_loaded_module()
+    subprocess.call(["rmmod", current])
+    subprocess.call(["modprobe", selected])
+
 def main():
     if not check_platform():
         return
@@ -90,11 +97,16 @@ def main():
     selected = choose_module()
     if selected is None:
         return
-    if xbmcgui.Dialog().yesno(ADDON_NAME,
-        f"Selected: [COLOR yellow]{selected}[/COLOR]\nA reboot is required for the change to take effect.\nReboot now?"
-    ):
+    ret = xbmcgui.Dialog().yesnocustom(ADDON_NAME,
+        f"Selected: [COLOR yellow]{selected}[/COLOR]\nLoad selected module or reboot now?",
+        'Cancel', 'Reload', 'Reboot')
+    if ret == 0 or ret == 1:
         write_blacklist(selected)
-        subprocess.call(["reboot"])
+        if ret == 0:
+            module_reload(selected)
+        elif ret == 1:
+            write_blacklist(selected)
+            subprocess.call(["reboot"])
 
 if __name__ == "__main__":
     main()
