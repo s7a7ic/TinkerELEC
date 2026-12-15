@@ -19,37 +19,26 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
 * Patches for Kodi
   * [sleep timer (shutdown/suspend)](packages/mediacenter/kodi/patches/2002-default-shutdown-timer.patch) defaults to 30 minutes; prevents instant sleep action, when accidentialy pressing OK twice
   * [reduced cpu load on idle](packages/mediacenter/kodi/patches/2004-gbm-reduce-cpu-idle-load.patch)
-  * don't restart [playback after resume from suspend](packages/mediacenter/kodi/patches/2001-disable-resume-playerstate-after-suspend.patch)
 
-**Kernel 7.3.4**
+**Kernel 7.4**
+* Enabled rtw88_8723bs wifi driver that replaced the staging driver
 * Enabled BFQ I/O scheduler for testing (not set as default scheduler)
-* CONFIG_HZ set to 100 instead of 300 (smoother UI response, probably less cpu interrupt overhead)
 * Disabled XFS / BTRFS support
 
 **System / Image changes**
-* [Addon](packages/tinkerelec/addons/rtl8723bs-driver) for the selection of the prefered RTL8723BS WiFi driver
-  * Alternative wireless vendor driver: [RTL8723BS](packages/linux-drivers/RTL8723BS)
-  * Alternative rtw88 wireless driver [rtw88-rtl8723bs](packages/linux-drivers/rtw88-rtl8723bs) - credits to [MocLG](https://github.com/MocLG/rtw88-rtl8723bs)
 * Additional packages included in image: btop, emmctool, evtest, rsync
-* Some minor package cleanups
 
 **Tinker Board S specific**
 * Added alsa [config file](projects/Rockchip/devices/TinkerBoard/filesystem/usr/share/alsa/cards/USB-Audio.conf) for working audio over the 3.5mm audio jack
 * Enabled Bluetooth: [dts-rk3288-tinker-bt-rtl8723bs](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-tinker-bt-rtl8723bs.patch)
 * Enabled 500 Mhz GPU frequency: [dts-rk3288-gpu-500mhz-opp](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-gpu-500mhz-opp.patch)
 * Enable HVEC and RGA node: [dts-rk3288-tinker-hevc-rga](projects/Rockchip/devices/TinkerBoard/patches/linux/default/dts-rk3288-tinker-hevc-rga.patch)
-* Full shutdown patch: [mfd-rk8xx-fix-shutdown-handler](projects/Rockchip/devices/TinkerBoard/patches/linux/default/rockchip-0060-mfd-rk8xx-fix-shutdown-handler.patch)
 * USB device detection on running system: [disable autosuspend udev rule](projects/Rockchip/devices/TinkerBoard/filesystem/usr/lib/udev/rules.d/99-disable-usb-autosuspend.rules)
+* Added [dts-rockchip-rk3288-disable-VPU-iommu](projects/Rockchip/devices/TinkerBoard/patches/linux/default/rockchip-0281-WIP-ARM-dts-rockchip-rk3288-disable-VPU-iommu.patch)
 
 ## Known Problems
 
-**Wireless LAN**
-* WPA3 isn't supported by the rtl8723bs driver (yet?)
-* Staging driver won't show all SSIDs, has random disconnects and can't reliably reconnect
-
 **Kodi**
-* Playback after suspend won't always continue, depending on the add-on or media last played
-  * So it's disabled with this [patch](packages/mediacenter/kodi/patches/2001-disable-resume-playerstate-after-suspend.patch)
 * Shadertoy visualization for music playback causes graphical glitches on menu icons and text
 * Libretro: Setting the "stretch" mode to "original" for games causes an extremly zoomed in Kodi UI and a restart is required (has to be changed back blindly)
 
@@ -57,15 +46,6 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
 * Splash screen won't show (on shutdown or reboot) after the system was resumed from suspend
 
 ## Resolved Problems
-
-**Full Shutdown (kernel)**
-* System didn't fully shutdown since Kernel 6.5 (power led stays on, device gets warm and draws power)
-* System automatically booted on Kernel 6.16+ after some time (about 30 seconds)
-* Fixed by [mfd-rk8xx-fix-shutdown-handler](projects/Rockchip/devices/TinkerBoard/patches/linux/default/rockchip-0060-mfd-rk8xx-fix-shutdown-handler.patch)
-
-**Wireless LAN (internal)**
-* Stable WIFI connection with the [alternative driver](packages/linux-drivers/RTL8723BS) on newer kernels (6.12 - 7.3)
-* The [rtl8723bs-driver addon](packages/tinkerelec/addons/rtl8723bs-driver) is included for the selection of the prefered RTL8723BS WiFi driver.
 
 **Bluetooth (internal)**
 * On mainline kernel version below 6.16 it connects only to one device; every secondary device gets a timeout on connect
@@ -76,7 +56,8 @@ I have the **ASUS Tinker Board S**, which has an integrated Wireless LAN and Blu
 **USB Device detection when system is running**
 * System didn't detect USB devices plugged in when fully booted and running
 * Fixed with the [udev rule](projects/Rockchip/devices/TinkerBoard/filesystem/usr/lib/udev/rules.d/99-disable-usb-autosuspend.rules), which disables USB autosuspend
-* (on kernel 6.12.23) fixed by [general-dwc2-fix-rk3288-reset-on-wake-quirk.patch](https://github.com/s7a7ic/TinkerELEC-Project/blob/main/patches/linux-6.12/general-dwc2-fix-rk3288-reset-on-wake-quirk.patch)
+* Previously fixed (on kernel 6.12) by [general-dwc2-fix-rk3288-reset-on-wake-quirk.patch](https://github.com/s7a7ic/TinkerELEC-Project/blob/main/patches/linux-6.12/general-dwc2-fix-rk3288-reset-on-wake-quirk.patch)
+  * but this patch is causing the system to automatically wake up from suspend on newer kernels
 
 **Audio over 3.5mm Jack**
 * Added required [config file](projects/Rockchip/devices/TinkerBoard/filesystem/usr/share/alsa/cards/USB-Audio.conf)
