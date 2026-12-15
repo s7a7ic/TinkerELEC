@@ -1,0 +1,31 @@
+From 2efd1a022906bd398897d84ef968c53c0f15ea56 Mon Sep 17 00:00:00 2001
+From: Alex Bee <knaerzche@gmail.com>
+Date: Mon, 7 Dec 2026 20:51:54 +0900
+Subject: [PATCH] WIP: ARM: dts: rockchip: rk3288: disable VPU iommu
+
+Due to bug in either hantro, iommu or general dma management drivers for ARMv7
+buffers are not correctly flushed when being re-used.
+
+To work around that, disable VPU iommu and increase cma memory size to be
+sufficient for 4K H.264 decoding.
+
+Signed-off-by: Alex Bee <knaerzche@gmail.com>
+---
+ arch/arm/boot/dts/rockchip/rk3288.dtsi | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm/boot/dts/rockchip/rk3288.dtsi b/arch/arm/boot/dts/rockchip/rk3288.dtsi
+index 4f2c048ae..d2462735b 100644
+--- a/arch/arm/boot/dts/rockchip/rk3288.dtsi
++++ b/arch/arm/boot/dts/rockchip/rk3288.dtsi
+@@ -1285,6 +1285,7 @@ vpu_mmu: iommu@ff9a0800 {
+ 		clock-names = "aclk", "iface";
+ 		#iommu-cells = <0>;
+ 		power-domains = <&power RK3288_PD_VIDEO>;
++		status = "disabled";
+ 	};
+ 
+ 	hevc: video-codec@ff9c0000 {
+-- 
+2.43.0
+
