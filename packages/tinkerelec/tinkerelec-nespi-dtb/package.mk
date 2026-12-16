@@ -17,7 +17,7 @@ make_target() {
     ${KERNEL_DIR}/arch/arm/boot/dts/rockchip/rk3288-tinker.dtsi.unpatched
 
   # apply patches
-  for patch in ${PKG_DIR}/patches/*; do
+  for patch in ${PKG_DIR}/patches/*.patch; do
     patch -d ${KERNEL_DIR} -p1 < ${patch}
   done
 

@@ -1,0 +1,71 @@
+--- rk3288-tinker-case.dtsi	2026-12-16 18:22:44.501514118 +0100
++++ rk3288-tinker-fan.dtsi	2026-12-16 10:44:56.908777787 +0100
+@@ -57,6 +57,13 @@
+ 		};
+ 	};
+ 
++	fan: pwm-fan {
++		compatible = "pwm-fan";
++		pwms = <&pwm2 0 25000 0>; /* PWM3, period 25 µs (40 kHz) - 3rd cell 0 = normal polarity, 1 = inverted */
++		cooling-levels = <0 178 193 255>;
++		#cooling-cells = <2>;
++	};
++
+ 	gpio-leds {
+ 		compatible = "gpio-leds";
+ 
+@@ -516,6 +523,45 @@
+ 	status = "okay";
+ };
+ 
++&pwm2 {
++	status = "okay";
++};
++
++&cpu_thermal {
++	trips {
++		fan_trip0: fan-trip0 {
++			temperature = <63000>;
++			hysteresis = <8000>;      /* fan stops below 55 °C */
++			type = "active";
++		};
++		fan_trip1: fan-trip1 {
++			temperature = <68000>;
++			hysteresis = <5000>;
++			type = "active";
++		};
++		fan_trip2: fan-trip2 {
++			temperature = <70000>;    /* 100% only from 70 °C */
++			hysteresis = <2000>;
++			type = "active";
++		};
++	};
++
++	cooling-maps {
++		map-fan0 {
++			trip = <&fan_trip0>;
++			cooling-device = <&fan THERMAL_NO_LIMIT 1>;   /* 70% */
++		};
++		map-fan1 {
++			trip = <&fan_trip1>;
++			cooling-device = <&fan 1 2>;                  /* 76% */
++		};
++		map-fan2 {
++			trip = <&fan_trip2>;
++			cooling-device = <&fan 2 3>;                  /* 100% */
++		};
++	};
++};
++
+ &rga {
+ 	status = "okay";
+ };
+@@ -583,7 +629,7 @@
+ };
+ 
+ &uart2 {
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &uart3 {
