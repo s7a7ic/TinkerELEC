@@ -1,5 +1,5 @@
---- rk3288-tinker-case.dtsi	2026-12-16 18:22:44.501514118 +0100
-+++ rk3288-tinker-fan.dtsi	2026-12-16 10:44:56.908777787 +0100
+--- a/arch/arm/boot/dts/rockchip/rk3288-tinker.dtsi
++++ b/arch/arm/boot/dts/rockchip/rk3288-tinker.dtsi
 @@ -57,6 +57,13 @@
  		};
  	};
